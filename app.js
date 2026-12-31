@@ -458,6 +458,8 @@ function saveCustom(){
   }catch(e){oFeedback(e.message,'bad')}
 }
 
+const on=(id,fn)=>{$(id).onclick=fn};
+
 /* ---------- cross-device progress ---------- */
 
 let syncClient,repository;
@@ -523,7 +525,6 @@ $('syncForm').onsubmit=async event=>{
 
 /* ---------- wiring ---------- */
 
-const on=(id,fn)=>{$(id).onclick=fn};
 $$('.nav').forEach(e=>{e.onclick=()=>show(e.dataset.view)});
 $('library').onchange=e=>{openPack(e.target.value);show('train')};
 $('chapter').onchange=e=>{chapter=e.target.value;closePuzzle();reviewMode=false;refreshList();load(0)};
@@ -596,3 +597,8 @@ try{
   }
 }catch{syncStatus('Browser storage unavailable')}
 fillOpenings();setEval(showEval);await loadLibrary();show('train');document.body.dataset.ready='1';
+// Offline copy. The standalone file already has everything inside it.
+if('serviceWorker' in navigator&&!globalThis.KS_PRIVATE_PACKS){
+  navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline play is unavailable.',error));
+  if(matchMedia('(display-mode: standalone)').matches)navigator.storage?.persist?.().catch(()=>{});
+}

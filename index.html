@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#162b27">
+<title>Knight School — Chess Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23162b27'/%3E%3Ctext x='50' y='76' font-size='74' text-anchor='middle' fill='%23d9e2cc'%3E♞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand"><span class="brand-icon">♞</span><div>Knight School<small>CHESS STUDIO</small></div></div>
+  <nav aria-label="Main">
+    <button class="nav active" data-view="train">◈ <span>Train</span></button>
+    <button class="nav" data-view="lessons">▤ <span>Lessons</span></button>
+    <button class="nav" data-view="openings">♘ <span>Openings</span></button>
+    <button class="nav" data-view="review">↻ <span>Review</span><span id="dueBadge"></span></button>
+    <button class="nav" data-view="progress">▥ <span>Progress</span></button>
+    <button class="nav" data-view="analysis">♟ <span>Analysis</span></button>
+  </nav>
+  <div class="side-footer">
+    <label class="side-label" for="library">YOUR LIBRARY</label>
+    <select id="library"></select>
+    <div id="sourceLabel" class="source"></div>
+    <button id="importBtn" class="book"><span>＋</span><div>Import puzzle pack<small>Private JSON files</small></div></button>
+    <input id="packInput" type="file" accept=".json,application/json" hidden>
+    <button id="removePack" class="subtle">Remove this pack</button>
+  </div>
+</aside>
+<main>
+<header>
+  <div><div class="eyebrow" id="crumb">PRACTICE / TRAIN</div><h1 id="pageTitle">Tactical training</h1></div>
+  <div class="head-right"><span class="pill" id="syncBadge">Local workspace</span><button class="quiet" id="themeBtn" title="Dark mode" aria-label="Toggle dark mode">☾</button><button class="quiet" id="helpBtn" title="Help" aria-label="Help">?</button></div>
+</header>
+
+<section id="trainView" class="view">
+  <div class="toolbar">
+    <div class="filter"><label for="chapter">CHAPTER</label><select id="chapter"></select></div>
+    <div class="filter"><label for="puzzleNum">EXERCISE</label><select id="puzzleNum"></select></div>
+    <button class="quiet" id="randomBtn" title="Random exercise">⤨ Random</button>
+    <label class="check" id="flaggedWrap"><input type="checkbox" id="showFlagged"> <span id="flaggedLabel"></span></label>
+  </div>
+  <div class="training-layout">
+    <div class="board-panel">
+      <div class="board-top"><div><strong id="topName">Black</strong><small id="topRole">Opponent</small></div><div class="turn-indicator" id="turn"></div></div>
+      <div class="board-zone"><div class="eval-track" id="evalTrack" role="img"><div id="evalFill"></div><span id="evalText"></span></div><div class="board-wrap"><div id="board" class="board" role="group" aria-label="Chessboard"></div></div></div>
+      <div class="board-bottom"><div><strong id="bottomName">White</strong><small id="bottomRole">You</small></div><div class="board-actions"><button id="flipBtn" class="quiet" title="Flip board">⇅ Flip</button><button id="resetBtn" class="quiet" title="Start this exercise again">↺ Reset</button><button id="evalBtn" class="quiet" title="Show or hide the evaluation bar">± Eval</button><button id="fenCopy" class="quiet" title="Copy the position on the board">FEN</button></div></div>
+    </div>
+    <div class="lesson-panel">
+      <div class="panel-top"><div class="eyebrow" id="exerciseLabel">EXERCISE</div><div id="statusPill" class="status">READY</div></div>
+      <h2 id="taskTitle">Find the best move</h2><p id="taskText"></p>
+      <div id="placeRow" class="place-row hidden"><span id="placePiece" class="piece"></span><span id="placeText"></span></div>
+      <small id="sourceNote" class="source-note"></small>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="controls"><button id="hintBtn" class="secondary">◉ Hint</button><button id="solutionBtn" class="secondary">Show solution</button></div>
+      <div id="explanation" class="explanation"></div>
+      <div class="move-head"><span>MOVE HISTORY</span><span id="timer">00:00</span></div>
+      <div class="moves" id="moves"></div>
+      <div class="history-controls"><button id="firstMove" aria-label="First position">⏮</button><button id="prevMove" aria-label="Previous move">‹</button><button id="nextMove" aria-label="Next move">›</button><button id="lastMove" aria-label="Latest position">⏭</button></div>
+      <div class="navigation"><button id="prevPuzzle" class="secondary">← Previous</button><button id="nextPuzzle" class="primary">Next exercise →</button></div>
+    </div>
+  </div>
+  <div class="under"><span id="chapterProgress"></span><div class="bar"><i id="chapterBar"></i></div></div>
+</section>
+
+<section id="lessonsView" class="view hidden"><p class="intro">Learn a pattern, then practise it until you can recognise it at a glance.</p><div class="lesson-grid" id="lessonGrid"></div></section>
+
+<section id="openingsView" class="view hidden">
+  <div class="toolbar">
+    <div class="filter"><label for="opening">OPENING</label><select id="opening"></select></div>
+    <div class="filter"><label for="openingMode">MODE</label><select id="openingMode"><option value="explore">Explore the tree</option><option value="drill">Drill my moves</option></select></div>
+    <button class="quiet" id="openingRestart">↺ Restart</button><button class="quiet" id="openingBack">↶ Back</button><button class="quiet" id="openingFlip">⇅ Flip</button>
+  </div>
+  <div class="analysis-grid">
+    <div class="board-panel"><div id="openingBoard" class="board" role="group" aria-label="Opening board"></div></div>
+    <div class="lesson-panel">
+      <h2 id="openingTitle"></h2><p id="openingIdea"></p>
+      <div id="openingFeedback" class="feedback" aria-live="polite"></div>
+      <div class="field-label" id="contLabel">CONTINUATIONS</div><div id="continuations" class="choices"></div>
+      <div class="move-head"><span>LINE</span><span id="openingStats"></span></div><div id="openingMoves" class="moves"></div>
+      <button id="openingAnalyse" class="secondary">Open in Analysis</button>
+      <details id="customBox"><summary>Add my own repertoire line</summary>
+        <label class="field-label" for="customName">OPENING NAME</label><input id="customName" type="text" maxlength="80" placeholder="My Scotch line">
+        <label class="field-label" for="customSide">I PLAY</label><select id="customSide"><option value="w">White</option><option value="b">Black</option></select>
+        <label class="field-label" for="customLine">MOVES</label><textarea id="customLine" rows="3" placeholder="1. e4 e5 2. Nf3 Nc6 3. d4"></textarea>
+        <div class="controls"><button id="customSave" class="secondary">Save line</button><button id="customDelete" class="secondary danger">Delete this opening</button></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="progressView" class="view hidden">
+  <div class="stats" id="stats"></div>
+  <div class="data-actions">
+    <button id="connectSync" class="secondary">Connect GitHub</button>
+    <button id="syncNow" class="secondary" hidden>Sync now</button>
+    <span id="syncStatus" role="status">Saved on this device</span>
+  </div>
+  <h2>Chapter mastery</h2><div id="progressRows" class="progress-rows"></div>
+  <div class="data-actions"><button id="exportProgress" class="secondary">Export progress</button><button id="importProgress" class="secondary">Restore progress</button><input type="file" id="progressInput" hidden accept=".json,application/json"><button id="resetProgress" class="secondary danger">Reset progress</button></div>
+</section>
+
+<section id="reviewView" class="view hidden"><div class="intro-card"><h2 id="reviewHeading">Your revision queue</h2><p>Missed or revealed exercises return sooner. Correct first attempts are spaced further apart.</p><button id="startReview" class="primary">Start review →</button></div><div id="reviewRows" class="progress-rows"></div></section>
+
+<section id="analysisView" class="view hidden"><div class="analysis-grid">
+  <div class="board-panel"><div class="board-zone"><div class="eval-track" id="analysisEvalTrack" role="img"><div></div><span></span></div><div class="board-wrap"><div id="analysisBoard" class="board" role="group" aria-label="Analysis board"></div></div></div>
+    <div class="board-bottom"><div class="board-actions"><button id="analysisStart" class="quiet" aria-label="Go to start">⏮</button><button id="analysisPrev" class="quiet" aria-label="Back one move">‹</button><button id="analysisNext" class="quiet" aria-label="Forward one move">›</button><button id="analysisEnd" class="quiet" aria-label="Go to end">⏭</button></div><div class="board-actions"><button id="analysisFlip" class="quiet">⇅ Flip</button><button id="analysisEval" class="quiet" title="Show or hide the evaluation bar">± Eval</button><button id="analysisDelete" class="quiet" title="Delete this move and everything after it">Delete move</button><button id="analysisReset" class="quiet">Reset</button></div></div></div>
+  <div class="lesson-panel"><h2>Analysis board</h2><p id="analysisTurn"></p>
+    <div id="analysisHistory" class="moves tree"></div>
+    <div id="engineResult" class="feedback" aria-live="polite">Ready to analyse.</div>
+    <div class="controls"><button id="analyseBtn" class="primary">Analyse</button><button id="engineMove" class="secondary">Engine move</button><button id="stopBtn" class="secondary" disabled>Stop</button></div>
+    <label class="field-label" for="level">ENGINE OPPONENT</label><select id="level"><option value="beginner">Beginner</option><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="strong">Full strength</option></select>
+    <label class="check"><input id="autoEngine" type="checkbox"> Play against engine after my move</label>
+    <label class="field-label" for="fenInput">FEN / PGN (variations are kept)</label><textarea id="fenInput" rows="4" placeholder="Paste FEN or PGN"></textarea>
+    <div class="controls"><button id="loadPosition" class="secondary">Load</button><button id="loadCurrent" class="secondary">Current puzzle</button><button id="exportPGN" class="secondary">Copy PGN</button></div>
+  </div></div></section>
+<footer>Manage sync and backups in Progress.<span> Chess.js · Stockfish 19 Lite</span></footer>
+</main>
+</div>
+<dialog id="help"><h2>Welcome to Knight School</h2><p>Choose a chapter and exercise, then tap or drag a piece to a legal square. If you play a different move, Stockfish checks whether it is just as good.</p><p>In missing-piece exercises, tap the empty square where the piece gives checkmate.</p><p>Keyboard: arrow keys move around the board, Enter selects, and ← → step through moves when no board square is selected.</p><p>The bar beside the board shows who is better: more white means White is ahead, and M2 means a forced mate in two. Turn it off with ± Eval if you would rather not have the clue.</p><p>Private packs stay in your own browser and are not uploaded.</p><button class="primary" id="closeHelp">Got it</button></dialog>
+<dialog id="syncDialog" aria-labelledby="syncHeading">
+  <form id="syncForm">
+    <h2 id="syncHeading">Sync with GitHub</h2>
+    <p>Use the same private repository on each device. Your results, review schedule and opening lines sync automatically. Import puzzle packs separately on each device.</p>
+    <label for="syncRepo">Private repository</label>
+    <input id="syncRepo" required placeholder="owner/knight-school-progress" autocapitalize="none" spellcheck="false">
+    <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained GitHub token</a> for this repository only. Give Contents read and write access.</p>
+    <label for="syncToken">GitHub token</label>
+    <input id="syncToken" type="password" required autocomplete="off" pattern="github_pat_.+" placeholder="github_pat_…">
+    <label><input id="rememberToken" type="checkbox"> Remember token in this browser</label>
+    <p id="syncError" role="alert"></p>
+    <div class="data-actions">
+      <button class="primary" id="syncSubmit">Connect</button>
+      <button class="secondary" type="button" id="cancelSync">Cancel</button>
+      <button class="secondary" type="button" id="forgetToken" hidden>Forget token</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="promotion" aria-label="Choose a promotion piece"><h2>Promote to</h2><div class="promo-row" id="promoRow"></div><button class="secondary" id="promoCancel">Cancel</button></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
